@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080e18">
+<title>กรุงเทพมหานคร — BANGKOK CITY</title>
+<style>
+:root{--cyan:#57e7ff;--gold:#ffc86b;--glass:rgba(8,17,29,.78);--line:rgba(153,218,255,.22)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050a12;color:#eef8ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;background:#101b27}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.46) 100%);z-index:2}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.panel{background:linear-gradient(135deg,rgba(11,24,39,.88),rgba(8,15,27,.68));border:1px solid var(--line);box-shadow:0 10px 35px #0007,inset 0 1px #ffffff12;backdrop-filter:blur(12px);border-radius:14px}
+#topbar{position:absolute;left:14px;top:12px;display:flex;gap:9px;align-items:center}
+.brand{padding:9px 13px;border-left:3px solid var(--cyan);min-width:150px}
+.brand b{display:block;font-size:13px;letter-spacing:1.8px}.brand small{font-size:9px;color:#9eb8ca;letter-spacing:2px}
+.stat{padding:8px 11px;min-width:94px}.stat small{display:block;color:#8da9bd;font-size:9px}.stat strong{font-size:14px}
+#righttop{position:absolute;right:14px;top:12px;display:flex;gap:8px;align-items:flex-start}
+#wanted{padding:9px 12px;color:var(--gold);font-size:17px;letter-spacing:3px;min-width:100px;text-align:center}
+#map{width:116px;height:84px;border-radius:12px;border:1px solid #8deaff55;background:#07111ccc;box-shadow:0 8px 24px #0008}
+#mission{position:absolute;left:14px;top:88px;padding:9px 12px;max-width:250px;font-size:11px;color:#cfe5f3}
+#mission b{color:var(--cyan);display:block;font-size:9px;letter-spacing:1.5px;margin-bottom:3px}
+#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);padding:10px 17px;background:#071522e8;border:1px solid #66e8ff66;border-radius:30px;font-size:12px;opacity:0;transition:opacity .25s}
+#bottomleft{position:absolute;left:16px;bottom:15px;display:flex;gap:9px;align-items:end}
+#joystick{width:112px;height:112px;border-radius:50%;border:1px solid #c5edff55;background:radial-gradient(circle,#203d54aa,#08152199);pointer-events:auto;position:relative;touch-action:none}
+#stick{position:absolute;width:43px;height:43px;left:34px;top:34px;border-radius:50%;background:linear-gradient(145deg,#9cefff,#3c8da9);box-shadow:0 3px 18px #45dfff88;border:1px solid #e1fbff88}
+#bottomright{position:absolute;right:15px;bottom:14px;display:flex;gap:9px;align-items:end;pointer-events:auto}
+.actioncol{display:flex;flex-direction:column;gap:8px}
+.action{width:57px;height:57px;border-radius:17px;border:1px solid #a4e9ff66;color:#effaff;background:linear-gradient(145deg,#18364bcc,#081522dd);box-shadow:0 5px 16px #0007,inset 0 1px #fff2;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}
+.action em{font-style:normal;font-size:19px;line-height:20px}.action.primary{background:linear-gradient(145deg,#187f9a,#10405d);border-color:#80edff}.action.gold{background:linear-gradient(145deg,#92652c,#3f2a18);border-color:#ffd38c}
+#interact{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);pointer-events:auto;display:none}
+#interact button,.menu button{border:1px solid #83eaff88;border-radius:11px;background:linear-gradient(135deg,#12617b,#0a2a40);color:white;padding:11px 18px;font-weight:700}
+#menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:linear-gradient(120deg,#06101de8,#091827d9);backdrop-filter:blur(14px)}
+#menu.hidden{display:none}
+.menu{width:min(600px,92vw);max-height:88vh;overflow:auto;padding:25px;border:1px solid #7ceaff44;border-radius:24px;background:linear-gradient(145deg,#142b3eeF,#07111df5);box-shadow:0 30px 100px #000c;position:relative}
+.kicker{color:var(--cyan);font-size:10px;letter-spacing:4px;font-weight:800}
+h1{font-size:clamp(32px,7vw,58px);line-height:1;margin:8px 0 6px;letter-spacing:-2px;text-shadow:0 5px 25px #4adfff55}
+.subtitle{color:#a9c1d2;font-size:12px;margin-bottom:20px}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.menu button{font-size:12px;min-height:43px;cursor:pointer}
+.menu button.secondary{background:#14283b;border-color:#52768d}
+.menu button.wide{grid-column:1/-1}
+#shoplist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.item{padding:12px;border:1px solid #83cfe933;border-radius:13px;background:#071521aa}
+.item b{display:block;font-size:13px}.item small{color:#98b5c7;font-size:10px}.item button{margin-top:9px;width:100%;padding:8px}
+#rotate{display:none;position:fixed;inset:0;z-index:20;background:#07111d;color:white;align-items:center;justify-content:center;text-align:center;padding:30px}
+@media(orientation:portrait){#rotate{display:flex}#hud{display:none}}
+@media(max-height:430px){#joystick{width:88px;height:88px}#stick{left:26px;top:26px;width:36px;height:36px} .action{width:49px;height:49px;border-radius:14px}#mission{top:77px}#topbar{top:7px}#righttop{top:7px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas><div id="vignette"></div>
+<div id="rotate">↻<br><b>กรุณาหมุนมือถือเป็นแนวนอน</b><br><small>Rotate your phone to play</small></div>
+<div id="hud">
+ <div id="topbar">
+  <div class="brand panel"><b>กรุงเทพมหานคร</b><small>BANGKOK CITY · OPEN WORLD</small></div>
+  <div class="stat panel"><small>เงินสด</small><strong id="cash">฿ 2,500</strong></div>
+  <div class="stat panel"><small>พลังชีวิต</small><strong id="hp">♥ 100%</strong></div>
+ </div>
+ <div id="righttop"><div id="wanted" class="panel">☆☆☆☆☆</div><canvas id="map" width="232" height="168"></canvas></div>
+ <div id="mission" class="panel"><b>ภารกิจปัจจุบัน</b><span id="missiontext">สำรวจเมืองกรุงเทพฯ และหาเงินก้อนแรก</span></div>
+ <div id="toast"></div>
+ <div id="bottomleft"><div id="joystick"><div id="stick"></div></div></div>
+ <div id="bottomright">
+  <div class="actioncol"><button class="action" id="run"><em>⚡</em>วิ่ง</button><button class="action" id="jump"><em>↟</em>กระโดด</button></div>
+  <div class="actioncol"><button class="action primary" id="fire"><em>✦</em>ยิง</button><button class="action" id="aim"><em>◎</em>เล็ง</button></div>
+  <div class="actioncol"><button class="action gold" id="vehicle"><em>🚘</em>รถ</button><button class="action" id="menuBtn"><em>☰</em>เมนู</button></div>
+ </div>
+ <div id="interact"><button id="interactBtn">โต้ตอบ</button></div>
+</div>
+<div id="menu">
+ <div class="menu" id="menuContent">
+  <div class="kicker">AN OPEN WORLD EXPERIENCE</div><h1>กรุงเทพมหานคร</h1>
+  <div class="subtitle">เมืองไม่เคยหลับ · Your city, your story.</div>
+  <div class="menu-grid">
+   <button class="wide" id="start">▶ เริ่มเล่น</button>
+   <button class="secondary" id="load">โหลดเกม</button><button class="secondary" id="how">วิธีเล่น</button>
+   <button class="secondary" id="openShop">ร้านค้า / ซื้อของ</button><button class="secondary" id="garage">โรงรถ / เลือกรถ</button>
+   <button class="secondary" id="houses">ซื้อบ้าน</button><button class="secondary" id="weapons">คลังอาวุธ</button>
+   <button class="secondary wide" id="save">บันทึกเกม</button>
+  </div>
+  <div style="margin-top:17px;color:#7f9caf;font-size:10px;line-height:1.6">เล่นบนมือถือแนวนอน · ใช้จอยสติ๊กเดิน · ปุ่มด้านขวาสำหรับการกระทำ<br>เวอร์ชันทดลองเล่นคนเดียว — เซฟข้อมูลไว้ในเครื่องนี้</div>
+ </div>
+</div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),map=document.getElementById('map'),mctx=map.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=innerWidth,H=innerHeight,dpr=1,last=0,elapsed=0,started=false,driving=false,aiming=false,run=false;
+const world={w:2600,h:2100,road:150,block:340};
+const player={x:1300,y:1050,vx:0,vy:0,a:0,hp:100,cash:2500,weapon:0,ammo:24,owned:['เดินเท้า'],cars:[],houses:[],jump:0};
+const camera={x:0,y:0};
+const cars=[],npcs=[],bullets=[],buildings=[],shops=[];
+let wanted=0,wantedTimer=0,policeSpawn=0,mission=0,near=null,shopMode='',toastTimer=0,night=0.68;
+const weapons=[{name:'ปืนพก',price:0,ammo:24},{name:'ปืนกลเบา',price:1200,ammo:80},{name:'ปืนลูกซอง',price:1800,ammo:18},{name:'ไรเฟิล',price:3500,ammo:90}];
+const carTypes=[{name:'รถเก๋ง',price:0,color:'#d5e0e7',speed:245},{name:'แท็กซี่',price:1800,color:'#e6c34c',speed:220},{name:'กระบะ',price:2600,color:'#718b9a',speed:205},{name:'สปอร์ต',price:6500,color:'#e34d48',speed:320},{name:'มอเตอร์ไซค์',price:1200,color:'#2ec5b8',speed:280}];
+const houseTypes=[{name:'ทาวน์เฮาส์',price:5000},{name:'บ้านสองชั้น',price:12000},{name:'บ้านหรู',price:35000},{name:'คอนโดวิวเมือง',price:22000}];
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize(){dpr=Math.min(devicePixelRatio||1,1.7);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function notify(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=2.3}
+function genCity(){
+ buildings.length=0;shops.length=0;cars.length=0;npcs.length=0;
+ // city blocks with connected avenues
+ for(let x=120;x<world.w-120;x+=world.block)for(let y=120;y<world.h-120;y+=world.block){
+  if(Math.abs(x-1300)<250&&Math.abs(y-1050)<250)continue;
+  const count=2+Math.floor(Math.random()*3);
+  for(let i=0;i<count;i++){
+   const bw=rand(65,135),bh=rand(65,125),bx=x+rand(-95,95),by=y+rand(-95,95);
+   buildings.push({x:bx,y:by,w:bw,h:bh,z:rand(48,180),tone:Math.floor(rand(0,5)),roof:Math.random()>.55});
+  }
+ }
+ const names=['ร้านอาวุธ','โชห่วย','ร้านเหล้า','อู่ซ่อมรถ','บ้านเช่า','คาเฟ่'];
+ const types=['weapon','mart','bar','garage','house','cafe'];
+ for(let i=0;i<names.length;i++)shops.push({x:300+(i%3)*850,y:350+Math.floor(i/3)*1200,name:names[i],type:types[i]});
+ for(let i=0;i<34;i++){const a=rand(0,Math.PI*2),r=rand(180,900);cars.push({x:clamp(1300+Math.cos(a)*r,40,world.w-40),y:clamp(1050+Math.sin(a)*r,40,world.h-40),a:rand(0,6.28),speed:rand(35,90),color:['#d7dce2','#e3b74c','#5c99ad','#d86b5c'][i%4],type:'traffic',w:38,h:18})}
+ for(let i=0;i<65;i++)npcs.push({x:rand(50,world.w-50),y:rand(50,world.h-50),a:rand(0,6.28),speed:rand(12,30),turn:rand(1,4),panic:0,color:['#e4b28a','#d6dce8','#6bb9a1','#d28ca0'][i%4]});
+}
+genCity();
+function drawRoads(){
+ ctx.fillStyle='#27343d';ctx.fillRect(0,0,world.w,world.h);
+ ctx.fillStyle='#3b454b';
+ for(let x=0;x<world.w;x+=world.block){ctx.fillRect(x-75,0,150,world.h)}
+ for(let y=0;y<world.h;y+=world.block){ctx.fillRect(0,y-75,world.w,150)}
+ ctx.strokeStyle='#c4b77c55';ctx.lineWidth=2;ctx.setLineDash([18,20]);
+ for(let x=0;x<world.w;x+=world.block){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.h);ctx.stroke()}
+ for(let y=0;y<world.h;y+=world.block){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.w,y);ctx.stroke()}
+ ctx.setLineDash([]);
+}
+function drawBuildings(){
+ buildings.forEach(b=>{
+  ctx.fillStyle='#0005';ctx.fillRect(b.x+8,b.y+10,b.w,b.h);
+  const colors=['#697c83','#8a8171','#536c7c','#9a8b79','#566b67'];
+  ctx.fillStyle=colors[b.tone];ctx.fillRect(b.x,b.y-b.z*.12,b.w,b.h);
+  ctx.fillStyle='#ffffff18';ctx.fillRect(b.x+5,b.y-b.z*.12+5,b.w-10,5);
+  ctx.fillStyle='#b6d9e533';for(let x=b.x+10;x<b.x+b.w-5;x+=19)for(let y=b.y+13;y<b.y+b.h-5;y+=20)ctx.fillRect(x,y,8,9);
+  if(b.roof){ctx.fillStyle='#d4a86b';ctx.fillRect(b.x+b.w*.35,b.y+b.h*.35,18,13)}
+ });
+}
+function drawCar(c){
+ ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
+ ctx.fillStyle='#0007';ctx.fillRect(-c.w/2+3,-c.h/2+5,c.w,c.h);
+ ctx.fillStyle=c.color;ctx.fillRect(-c.w/2,-c.h/2,c.w,c.h);
+ ctx.fillStyle='#152a39';ctx.fillRect(-c.w*.12,-c.h*.39,c.w*.35,c.h*.78);
+ ctx.fillStyle='#d9f6ff';ctx.fillRect(c.w*.31,-c.h*.35,5,5);ctx.fillRect(c.w*.31,c.h*.15,5,5);
+ if(c.police){ctx.fillStyle='#ef5260';ctx.fillRect(-5,-c.h/2-3,8,4);ctx.fillStyle='#54dfff';ctx.fillRect(3,-c.h/2-3,8,4)}
+ ctx.restore();
+}
+function drawScene(){
+ ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2-camera.x,H/2-camera.y);
+ drawRoads();drawBuildings();
+ shops.forEach(s=>{ctx.fillStyle='#55e5ff';ctx.beginPath();ctx.arc(s.x,s.y,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.fillText(s.name,s.x-25,s.y-17)});
+ npcs.forEach(n=>{ctx.fillStyle=n.color;ctx.beginPath();ctx.arc(n.x,n.y,7,0,Math.PI*2);ctx.fill()});
+ cars.forEach(drawCar);
+ bullets.forEach(b=>{ctx.fillStyle='#ffe18a';ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.fill()});
+ if(!driving){ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.a);ctx.fillStyle='#4de3ff';ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(-9,-8);ctx.lineTo(-6,0);ctx.lineTo(-9,8);ctx.closePath();ctx.fill();ctx.restore()}
+ ctx.restore();
+}
+function update(dt){
+ elapsed+=dt;
+ const ix=input.x,iy=input.y,mag=Math.hypot(ix,iy),speed=(run?260:155);
+ if(driving){
+  const car=cars.find(c=>c.playerCar);if(car){car.a+=(ix*.04)*dt*60;car.speed=clamp(car.speed+(-iy)*300*dt,-120,carTypes[0].speed);car.x+=Math.cos(car.a)*car.speed*dt;car.y+=Math.sin(car.a)*car.speed*dt;player.x=car.x;player.y=car.y}
+ }else{
+  player.vx+=(ix*speed-player.vx)*Math.min(1,dt*7);player.vy+=(iy*speed-player.vy)*Math.min(1,dt*7);
+  player.x=clamp(player.x+player.vx*dt,40,world.w-40);player.y=clamp(player.y+player.vy*dt,40,world.h-40);
+  if(mag>.1)player.a=Math.atan2(iy,ix);
+ }
+ cars.forEach(c=>{if(!c.playerCar){if(c.type==='traffic'){c.x+=Math.cos(c.a)*c.speed*dt;c.y+=Math.sin(c.a)*c.speed*dt;if(c.x<40||c.x>world.w-40)c.a=Math.PI-c.a;if(c.y<40||c.y>world.h-40)c.a=-c.a}}});
+ npcs.forEach(n=>{n.turn-=dt;if(n.panic>0)n.panic-=dt;if(n.turn<0){n.a+=rand(-1.5,1.5);n.turn=rand(1,3)}let s=n.panic>0?85:n.speed;n.x=clamp(n.x+Math.cos(n.a)*s*dt,30,world.w-30);n.y=clamp(n.y+Math.sin(n.a)*s*dt,30,world.h-30)});
+ bullets.forEach((b,i)=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<0)bullets.splice(i,1)});
+ if(wanted>0){wantedTimer-=dt;if(wantedTimer<0){wanted=Math.max(0,wanted-1);wantedTimer=13;updateHUD()}}
+ if(wanted>0){policeSpawn-=dt;if(policeSpawn<0&&cars.filter(c=>c.police).length<Math.min(wanted+1,5)){const a=rand(0,Math.PI*2);cars.push({x:clamp(player.x+Math.cos(a)*430,40,world.w-40),y:clamp(player.y+Math.sin(a)*430,40,world.h-40),a:Math.atan2(player.y-(player.y+Math.sin(a)*430),player.x-(player.x+Math.cos(a)*430)),speed:100+wanted*16,color:'#dfe8ed',type:'police',police:true,w:42,h:20});policeSpawn=8}}
+ cars.filter(c=>c.police).forEach(c=>{const a=Math.atan2(player.y-c.y,player.x-c.x);c.a+=clamp(a-c.a,-dt*1.3,dt*1.3);c.x+=Math.cos(c.a)*c.speed*dt;c.y+=Math.sin(c.a)*c.speed*dt;if(Math.hypot(player.x-c.x,player.y-c.y)<30){player.hp=Math.max(0,player.hp-8*dt);if(player.hp===0){player.hp=100;player.cash=Math.max(0,player.cash-500);wanted=0;player.x=1300;player.y=1050;notify('ถูกจับแล้ว! เสียค่าปรับ ฿500')}}});
+ camera.x+=(player.x-camera.x)*Math.min(1,dt*5);camera.y+=(player.y-camera.y)*Math.min(1,dt*5);
+ findNearby();updateHUD();
+}
+function findNearby(){
+ near=null;let best=95;
+ shops.forEach(s=>{let d=Math.hypot(s.x-player.x,s.y-player.y);if(d<best){best=d;near=s}});
+ const c=cars.find(c=>!c.playerCar&&Math.hypot(c.x-player.x,c.y-player.y)<75);if(c&&best>65){near={type:'car',name:'รถยนต์',target:c}}
+ $('interact').style.display=near?'block':'none';$('interactBtn').textContent=near?(near.type==='car'?'ขึ้นรถ':'เข้า '+near.name):'';
+}
+function updateHUD(){$('cash').textContent='฿ '+Math.floor(player.cash).toLocaleString('th-TH');$('hp').textContent='♥ '+Math.round(player.hp)+'%';$('wanted').textContent='★'.repeat(wanted)+'☆'.repeat(5-wanted);$('missiontext').textContent=mission===0?'สำรวจเมืองกรุงเทพฯ และหาเงินก้อนแรก':mission===1?'เดินทางไปยังร้านค้าและเลือกซื้ออุปกรณ์':'หลบหนีตำรวจให้พ้นการค้นหา'}
+function drawMap(){mctx.clearRect(0,0,232,168);mctx.fillStyle='#0a1722';mctx.fillRect(0,0,232,168);mctx.strokeStyle='#53656d';mctx.lineWidth=9;for(let x=0;x<232;x+=46){mctx.beginPath();mctx.moveTo(x,0);mctx.lineTo(x,168);mctx.stroke()}for(let y=0;y<168;y+=44){mctx.beginPath();mctx.moveTo(0,y);mctx.lineTo(232,y);mctx.stroke()}mctx.fillStyle='#8b9c9a';buildings.forEach(b=>{let x=b.x/world.w*232,y=b.y/world.h*168;mctx.fillRect(x,y,5,4)});mctx.fillStyle='#66edff';mctx.beginPath();mctx.arc(player.x/world.w*232,player.y/world.h*168,4,0,Math.PI*2);mctx.fill();mctx.strokeStyle='#66edff77';mctx.beginPath();mctx.arc(player.x/world.w*232,player.y/world.h*168,8,0,Math.PI*2);mctx.stroke()}
+function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(started){update(dt);drawScene();drawMap()}else{drawScene();drawMap()}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+function startGame(){started=true;$('menu').classList.add('hidden');notify('ยินดีต้อนรับสู่กรุงเทพมหานคร');}
+$('start').onclick=startGame;
+$('menuBtn').onclick=()=>$('menu').classList.remove('hidden');
+$('load').onclick=()=>{try{let s=JSON.parse(localStorage.getItem('bangkokCitySave')||'null');if(!s){notify('ยังไม่มีข้อมูลบันทึก');return}Object.assign(player,s.player);wanted=s.wanted||0;notify('โหลดเกมเรียบร้อย');startGame()}catch(e){notify('โหลดข้อมูลไม่สำเร็จ')}};
+function saveGame(){localStorage.setItem('bangkokCitySave',JSON.stringify({player:{x:player.x,y:player.y,hp:player.hp,cash:player.cash,owned:player.owned,cars:player.cars,houses:player.houses,weapon:player.weapon},wanted}));notify('บันทึกเกมแล้ว')}
+$('save').onclick=saveGame;
+$('how').onclick=()=>notify('ใช้จอยสติ๊กเดิน • ปุ่มยิงเพิ่มระดับค้นหา • เข้าใกล้ร้านเพื่อโต้ตอบ');
+$('interactBtn').onclick=()=>{if(!near)return;if(near.type==='car'){driving=true;near.target.playerCar=true;near.target.speed=0;notify('ขึ้นรถแล้ว')}else openShop(near.type)};
+$('vehicle').onclick=()=>{if(driving){let c=cars.find(c=>c.playerCar);if(c)c.playerCar=false;driving=false;player.x+=25;notify('ลงจากรถแล้ว')}else if(near&&near.type==='car')$('interactBtn').click();else notify('เดินเข้าใกล้รถเพื่อขึ้นรถ')};
+$('fire').onclick=()=>{if(!started)return;const a=player.a;bullets.push({x:player.x+Math.cos(a)*20,y:player.y+Math.sin(a)*20,vx:Math.cos(a)*560,vy:Math.sin(a)*560,life:.7});wanted=Math.min(5,wanted+1);wantedTimer=25;player.ammo--;notify('เกิดเหตุ! ตำรวจกำลังเข้าพื้นที่');npcs.forEach(n=>{if(Math.hypot(n.x-player.x,n.y-player.y)<220)n.panic=5});if(player.ammo<=0)player.ammo=24;updateHUD()};
+$('aim').onclick=()=>{aiming=!aiming;notify(aiming?'เปิดโหมดเล็ง':'ปิดโหมดเล็ง')};
+$('jump').onclick=()=>{player.jump=.35;notify('กระโดด')};
+$('run').onpointerdown=()=>run=true;$('run').onpointerup=$('run').onpointercancel=()=>run=false;
+$('openShop').onclick=()=>openShop('all');$('garage').onclick=()=>openShop('garage');$('houses').onclick=()=>openShop('houses');$('weapons').onclick=()=>openShop('weapon');
+function openShop(type){
+ shopMode=type;$('menu').classList.remove('hidden');
+ const c=$('menuContent');c.innerHTML='<div class="kicker">BANGKOK CITY MARKET</div><h1 style="font-size:34px">ร้านค้า</h1><div class="subtitle">เงินในกระเป๋า ฿ '+player.cash.toLocaleString('th-TH')+'</div><div id="shoplist"></div><div class="menu-grid"><button class="wide secondary" id="closeShop">กลับเข้าเกม</button></div>';
+ const list=$('shoplist');
+ function add(name,desc,price,fn){const d=document.createElement('div');d.className='item';d.innerHTML='<b>'+name+'</b><small>'+desc+' · ฿ '+price.toLocaleString('th-TH')+'</small>';const b=document.createElement('button');b.textContent='ซื้อ / เลือก';b.onclick=fn;d.appendChild(b);list.appendChild(d)}
+ if(type==='weapon'||type==='all'){weapons.forEach((w,i)=>add(w.name,'กระสุน '+w.ammo,w.price,()=>{if(player.owned.includes(w.name)||w.price===0){player.weapon=i;notify('เลือก '+w.name)}else if(player.cash>=w.price){player.cash-=w.price;player.owned.push(w.name);player.weapon=i;notify('ซื้อ '+w.name+' สำเร็จ')}else notify('เงินไม่พอ')}))}
+ if(type==='garage'||type==='all'){carTypes.forEach((v,i)=>add(v.name,'ความเร็ว '+v.speed+' km/h',v.price,()=>{if(player.cars.includes(v.name)||v.price===0){spawnPlayerCar(i);notify('เลือกรถ '+v.name)}else if(player.cash>=v.price){player.cash-=v.price;player.cars.push(v.name);spawnPlayerCar(i);notify('ซื้อรถ '+v.name+' สำเร็จ')}else notify('เงินไม่พอ')}))}
+ if(type==='houses'||type==='all'){houseTypes.forEach(v=>add(v.name,'อสังหาริมทรัพย์',v.price,()=>{if(player.cash>=v.price){player.cash-=v.price;player.houses.push(v.name);notify('ซื้อ '+v.name+' แล้ว')}else notify('เงินไม่พอ')}))}
+ if(type==='mart'||type==='bar'||type==='cafe')add(type==='bar'?'ร้านเหล้า':'ร้านสะดวกซื้อ','เติมพลังชีวิต +25',100,()=>{if(player.cash>=100){player.cash-=100;player.hp=Math.min(100,player.hp+25);notify('ฟื้นฟูพลังชีวิตแล้ว')}else notify('เงินไม่พอ')});
+ $('closeShop').onclick=()=>{$('menu').classList.add('hidden');$('menu').innerHTML='<div class="menu" id="menuContent"><div class="kicker">AN OPEN WORLD EXPERIENCE</div><h1>กรุงเทพมหานคร</h1><div class="subtitle">เมืองไม่เคยหลับ · Your city, your story.</div><div class="menu-grid"><button class="wide" id="start">▶ เริ่มเล่น</button><button class="secondary" id="load">โหลดเกม</button><button class="secondary" id="how">วิธีเล่น</button><button class="secondary" id="openShop">ร้านค้า / ซื้อของ</button><button class="secondary" id="garage">โรงรถ / เลือกรถ</button><button class="secondary" id="houses">ซื้อบ้าน</button><button class="secondary" id="weapons">คลังอาวุธ</button><button class="secondary wide" id="save">บันทึกเกม</button></div></div>';bindMenu();};
+}
+function bindMenu(){['start','load','how','openShop','garage','houses','weapons','save'].forEach(id=>{let el=$(id);if(!el)return;el.onclick=({start:startGame,load:()=>{let s=JSON.parse(localStorage.getItem('bangkokCitySave')||'null');if(s)Object.assign(player,s.player);startGame()},how:()=>notify('จอยสติ๊กเดิน • ยิงเพื่อให้ตำรวจตาม • เข้าใกล้ร้านเพื่อซื้อของ'),openShop:()=>openShop('all'),garage:()=>openShop('garage'),houses:()=>openShop('houses'),weapons:()=>openShop('weapon'),save:saveGame})[id]})}
+function spawnPlayerCar(i){let old=cars.find(c=>c.playerCar);if(old)old.playerCar=false;const v=carTypes[i];const c={x:player.x+40,y:player.y,a:player.a,speed:0,color:v.color,type:'player',playerCar:true,w:42,h:20};cars.push(c);driving=true}
+const input={x:0,y:0};let joyActive=false,joyId=null;
+const joy=$('joystick'),stick=$('stick');
+function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,lim=r.width*.34,d=Math.hypot(dx,dy);if(d>lim){dx*=lim/d;dy*=lim/d}input.x=dx/lim;input.y=dy/lim;stick.style.transform=`translate(${dx}px,${dy}px)`}
+joy.addEventListener('pointerdown',e=>{joyActive=true;joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(joyActive&&e.pointerId===joyId)joyMove(e)});
+function joyEnd(){joyActive=false;joyId=null;input.x=input.y=0;stick.style.transform='translate(0,0)'}
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+</script>
+</body>
+</html>
